@@ -14,7 +14,6 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-// Mesma configuração pública usada em firebase-auth.js (nunca usar chave admin)
 const firebaseConfig = {
   apiKey: "AIzaSyBQ5yInH8vTr8363DYfEDDu-h1x9xQ24No",
   authDomain: "criaviahub.firebaseapp.com",
@@ -25,22 +24,25 @@ const firebaseConfig = {
   measurementId: "G-70P1CT0T9R",
 };
 
-const ORDER_STATUSES = [
-  "received",
-  "awaiting_confirmation",
-  "confirmed",
-  "in_progress",
-  "completed",
-  "cancelled",
-];
+const ORDER_STATUS_LABELS = {
+  received: "Recebido",
+  awaiting_confirmation: "Aguardando confirmação",
+  confirmed: "Confirmado",
+  in_progress: "Em andamento",
+  completed: "Concluído",
+  cancelled: "Cancelado",
+};
 
-const RESERVATION_STATUSES = [
-  "requested",
-  "awaiting_confirmation",
-  "confirmed",
-  "completed",
-  "cancelled",
-];
+const RESERVATION_STATUS_LABELS = {
+  requested: "Solicitada",
+  awaiting_confirmation: "Aguardando confirmação",
+  confirmed: "Confirmada",
+  completed: "Concluída",
+  cancelled: "Cancelada",
+};
+
+const ORDER_STATUSES = Object.keys(ORDER_STATUS_LABELS);
+const RESERVATION_STATUSES = Object.keys(RESERVATION_STATUS_LABELS);
 
 const ready = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 
@@ -52,6 +54,9 @@ const storeLinkEl = document.getElementById("storeLinkText");
 const feedbackEl = document.getElementById("statusFeedback");
 const ordersListEl = document.getElementById("ordersList");
 const reservationsListEl = document.getElementById("reservationsList");
+const ordersHistoryEl = document.getElementById("ordersHistoryList");
+const reservationsHistoryEl = document.getElementById("reservationsHistoryList");
+const historySummaryEl = document.getElementById("historySummary");
 const catalogManageListEl = document.getElementById("catalogManageList");
 const catalogFormEl = document.getElementById("catalogForm");
 
@@ -98,6 +103,10 @@ function formatBrlFromCents(cents = 0) {
   });
 }
 
+function isInHistory(item) {
+  return Boolean(item.archivedAt) || ["completed", "cancelled"].includes(item.status);
+}
+
 async function resolveUserBusiness(uid) {
   const membersSnap = await getDocs(
     query(collection(db, "business_members"), where("userId", "==", uid))
@@ -111,95 +120,92 @@ async function resolveUserBusiness(uid) {
   return { id: businessSnap.id, ...businessSnap.data() };
 }
 
-function renderOrders(items) {
-  if (!ordersListEl) return;
+function renderRecordsSection({
+  container,
+  items,
+  collectionName,
+  labelsMap,
+  statuses,
+  defaultStatus,
+  isHistory = false,
+  noun = "pedido",
+}) {
+  if (!container) return;
   if (!items.length) {
-    ordersListEl.innerHTML = `<p class="muted">Nenhum pedido encontrado para este negócio.</p>`;
+    container.innerHTML = `<p class="muted">${isHistory ? `Nenhum ${noun} no histórico.` : `Nenhum ${noun} ativo.`}</p>`;
     return;
   }
 
-  ordersListEl.innerHTML = items
-    .map((order) => {
-      const options = ORDER_STATUSES.map(
-        (st) => `<option value="${st}" ${order.status === st ? "selected" : ""}>${st}</option>`
-      ).join("");
+  container.innerHTML = items
+    .map((item) => {
+      const currentStatus = item.status || defaultStatus;
+      const statusLabel = labelsMap[currentStatus] || currentStatus;
+      const options = statuses
+        .map((st) => `<option value="${st}" ${currentStatus === st ? "selected" : ""}>${labelsMap[st] || st}</option>`)
+        .join("");
 
       return `
-        <div class="item-row">
+        <div class="item-row ${isHistory ? "archived" : ""}" data-doc-id="${escapeHtml(item.id)}">
           <div class="item-top">
-            <strong>${escapeHtml(order.customerName || "Cliente")}</strong>
-            <span class="pill">${escapeHtml(order.status || "received")}</span>
+            <strong>${escapeHtml(item.customerName || "Cliente")}</strong>
+            <span class="pill">${escapeHtml(statusLabel)}</span>
           </div>
-          <div class="muted">${escapeHtml(order.customerPhone || "")} · Data: ${escapeHtml(order.desiredDate || "-")}</div>
-          ${order.notes ? `<div class="muted">${escapeHtml(order.notes)}</div>` : ""}
+          <div class="muted">${escapeHtml(item.customerPhone || "")} · Data: ${escapeHtml(item.desiredDate || "-")}</div>
+          ${item.notes ? `<div class="muted">${escapeHtml(item.notes)}</div>` : ""}
           <div class="item-top">
-            <label class="muted">Status do pedido</label>
-            <select data-order-id="${escapeHtml(order.id)}">${options}</select>
+            <select data-role="status">${options}</select>
+            ${
+              isHistory
+                ? `<button type="button" class="btn small" data-role="reopen">Reabrir</button>`
+                : `<button type="button" class="btn small ghost" data-role="archive">Mover p/ histórico</button>`
+            }
           </div>
         </div>
       `;
     })
     .join("");
 
-  ordersListEl.querySelectorAll("select[data-order-id]").forEach((select) => {
-    select.addEventListener("change", async () => {
-      const orderId = select.getAttribute("data-order-id");
-      const nextStatus = select.value;
+  container.querySelectorAll("[data-doc-id]").forEach((row) => {
+    const id = row.getAttribute("data-doc-id");
+
+    row.querySelector('[data-role="status"]')?.addEventListener("change", async (e) => {
+      const nextStatus = e.target.value;
       try {
-        await updateDoc(doc(db, "orders", orderId), {
+        await updateDoc(doc(db, collectionName, id), {
           status: nextStatus,
           updatedAt: serverTimestamp(),
         });
-        setFeedback("Status do pedido atualizado.");
+        setFeedback("Status atualizado.");
+        if (currentBusiness) await loadDashboardData(currentBusiness.id);
       } catch (err) {
-        setFeedback(`Erro ao atualizar pedido: ${err.code || err.message}`);
+        setFeedback(`Erro ao atualizar: ${err.code || err.message}`);
       }
     });
-  });
-}
 
-function renderReservations(items) {
-  if (!reservationsListEl) return;
-  if (!items.length) {
-    reservationsListEl.innerHTML = `<p class="muted">Nenhuma reserva encontrada para este negócio.</p>`;
-    return;
-  }
-
-  reservationsListEl.innerHTML = items
-    .map((res) => {
-      const options = RESERVATION_STATUSES.map(
-        (st) => `<option value="${st}" ${res.status === st ? "selected" : ""}>${st}</option>`
-      ).join("");
-
-      return `
-        <div class="item-row">
-          <div class="item-top">
-            <strong>${escapeHtml(res.customerName || "Cliente")}</strong>
-            <span class="pill">${escapeHtml(res.status || "requested")}</span>
-          </div>
-          <div class="muted">${escapeHtml(res.customerPhone || "")} · Data: ${escapeHtml(res.desiredDate || "-")}</div>
-          ${res.notes ? `<div class="muted">${escapeHtml(res.notes)}</div>` : ""}
-          <div class="item-top">
-            <label class="muted">Status da reserva</label>
-            <select data-reservation-id="${escapeHtml(res.id)}">${options}</select>
-          </div>
-        </div>
-      `;
-    })
-    .join("");
-
-  reservationsListEl.querySelectorAll("select[data-reservation-id]").forEach((select) => {
-    select.addEventListener("change", async () => {
-      const reservationId = select.getAttribute("data-reservation-id");
-      const nextStatus = select.value;
+    row.querySelector('[data-role="archive"]')?.addEventListener("click", async () => {
       try {
-        await updateDoc(doc(db, "reservations", reservationId), {
-          status: nextStatus,
+        await updateDoc(doc(db, collectionName, id), {
+          archivedAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
-        setFeedback("Status da reserva atualizado.");
+        setFeedback("Movido para o histórico.");
+        if (currentBusiness) await loadDashboardData(currentBusiness.id);
       } catch (err) {
-        setFeedback(`Erro ao atualizar reserva: ${err.code || err.message}`);
+        setFeedback(`Erro ao arquivar: ${err.code || err.message}`);
+      }
+    });
+
+    row.querySelector('[data-role="reopen"]')?.addEventListener("click", async () => {
+      try {
+        await updateDoc(doc(db, collectionName, id), {
+          archivedAt: null,
+          status: defaultStatus === "received" ? "in_progress" : "confirmed",
+          updatedAt: serverTimestamp(),
+        });
+        setFeedback("Reaberto nos ativos.");
+        if (currentBusiness) await loadDashboardData(currentBusiness.id);
+      } catch (err) {
+        setFeedback(`Erro ao reabrir: ${err.code || err.message}`);
       }
     });
   });
@@ -222,12 +228,12 @@ function renderCatalog(items) {
             <span class="pill">${escapeHtml(statusLabel)} · ${escapeHtml(formatBrlFromCents(item.priceCents))}</span>
           </div>
           <div class="muted">${escapeHtml(item.description || "")}</div>
-          <div class="item-top" style="gap: 8px; flex-wrap: wrap;">
-            <button type="button" class="btn ghost" data-action="toggle" data-active="${item.isActive ? "1" : "0"}">
+          <div class="item-top">
+            <button type="button" class="btn small ghost" data-action="toggle" data-active="${item.isActive ? "1" : "0"}">
               ${item.isActive ? "Pausar" : "Ativar"}
             </button>
-            <button type="button" class="btn" data-action="archive">Arquivar (ocultar)</button>
-            <button type="button" class="btn danger" data-action="delete">Excluir definitivo</button>
+            <button type="button" class="btn small" data-action="archive">Arquivar</button>
+            <button type="button" class="btn small danger" data-action="delete">Excluir definitivo</button>
           </div>
         </div>
       `;
@@ -259,7 +265,7 @@ function renderCatalog(items) {
           deletedAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
-        setFeedback("Item arquivado (saiu da vitrine, histórico preservado).");
+        setFeedback("Item arquivado.");
         await loadCatalog(currentBusiness.id);
       } catch (err) {
         setFeedback(`Erro ao arquivar item: ${err.code || err.message}`);
@@ -298,6 +304,12 @@ async function loadDashboardData(businessId) {
   const orders = ordersSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
   const reservations = reservationsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
 
+  const activeOrders = orders.filter((o) => !isInHistory(o));
+  const historyOrders = orders.filter((o) => isInHistory(o));
+
+  const activeReservations = reservations.filter((r) => !isInHistory(r));
+  const historyReservations = reservations.filter((r) => isInHistory(r));
+
   const pendingOrders = orders.filter((o) =>
     ["received", "awaiting_confirmation"].includes(o.status)
   ).length;
@@ -309,8 +321,54 @@ async function loadDashboardData(businessId) {
   document.getElementById("statOrdersPending").textContent = String(pendingOrders);
   document.getElementById("statReservationsPending").textContent = String(pendingReservations);
 
-  renderOrders(orders);
-  renderReservations(reservations);
+  if (historySummaryEl) {
+    historySummaryEl.textContent = `Histórico (${historyOrders.length + historyReservations.length} itens — concluídos e cancelados)`;
+  }
+
+  renderRecordsSection({
+    container: ordersListEl,
+    items: activeOrders,
+    collectionName: "orders",
+    labelsMap: ORDER_STATUS_LABELS,
+    statuses: ORDER_STATUSES,
+    defaultStatus: "received",
+    isHistory: false,
+    noun: "pedido",
+  });
+
+  renderRecordsSection({
+    container: reservationsListEl,
+    items: activeReservations,
+    collectionName: "reservations",
+    labelsMap: RESERVATION_STATUS_LABELS,
+    statuses: RESERVATION_STATUSES,
+    defaultStatus: "requested",
+    isHistory: false,
+    noun: "reserva",
+  });
+
+  renderRecordsSection({
+    container: ordersHistoryEl,
+    items: historyOrders,
+    collectionName: "orders",
+    labelsMap: ORDER_STATUS_LABELS,
+    statuses: ORDER_STATUSES,
+    defaultStatus: "completed",
+    isHistory: true,
+    noun: "pedido",
+  });
+
+  renderRecordsSection({
+    container: reservationsHistoryEl,
+    items: historyReservations,
+    collectionName: "reservations",
+    labelsMap: RESERVATION_STATUS_LABELS,
+    statuses: RESERVATION_STATUSES,
+    defaultStatus: "completed",
+    isHistory: true,
+    noun: "reserva",
+  });
+
   await loadCatalog(businessId);
 }
 

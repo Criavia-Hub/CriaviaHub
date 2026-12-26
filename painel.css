@@ -8,7 +8,7 @@
   --borda: rgba(20, 22, 25, 0.14);
 }
 
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -46,6 +46,7 @@ body {
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .container {
@@ -92,7 +93,10 @@ h2 { margin: 0; font-size: 1.25rem; }
   border: 1px solid var(--borda);
   border-radius: 20px;
   padding: 20px;
+  margin-bottom: 18px;
 }
+
+.panel-grid .card { margin-bottom: 0; }
 
 .guard { max-width: 480px; margin: 48px auto; }
 .stat .label { display: block; font-size: 13px; color: var(--cinza); font-weight: 600; }
@@ -118,6 +122,11 @@ h2 { margin: 0; font-size: 1.25rem; }
   gap: 8px;
 }
 
+.item-row.archived {
+  background: var(--areia);
+  opacity: 0.92;
+}
+
 .item-top {
   display: flex;
   justify-content: space-between;
@@ -126,19 +135,68 @@ h2 { margin: 0; font-size: 1.25rem; }
   flex-wrap: wrap;
 }
 
-select, .btn {
-  padding: 9px 14px;
+.catalog-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--grafite);
+}
+
+input, textarea, select, .btn {
+  padding: 10px 14px;
   border-radius: 12px;
   border: 1px solid var(--grafite);
   background: var(--superficie);
   color: var(--grafite);
   font: inherit;
-  font-weight: 700;
   text-decoration: none;
+}
+
+input, textarea {
+  border-color: var(--borda);
+  font-weight: 500;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: 2px solid var(--amarelo);
+  outline-offset: 1px;
+}
+
+.btn {
+  font-weight: 700;
   cursor: pointer;
 }
 
 .btn.primary { background: var(--amarelo); }
 .btn.ghost { border-color: var(--borda); }
 .btn.danger { background: var(--areia); }
+.btn.small { padding: 6px 11px; font-size: 12px; border-radius: 10px; }
+
 .feedback { font-weight: 700; margin: 0; }
+
+.history-details {
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: var(--creme);
+}
+
+.history-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}

@@ -42,11 +42,11 @@
             <strong id="statOrdersTotal">0</strong>
           </article>
           <article class="card stat">
-            <span class="label">Pedidos pendentes</span>
+            <span class="label">Pedidos ativos / pendentes</span>
             <strong id="statOrdersPending">0</strong>
           </article>
           <article class="card stat">
-            <span class="label">Reservas solicitadas / pendentes</span>
+            <span class="label">Reservas ativas / pendentes</span>
             <strong id="statReservationsPending">0</strong>
           </article>
         </section>
@@ -54,7 +54,7 @@
         <section class="panel-grid">
           <article class="card">
             <div class="card-head">
-              <h2>Pedidos</h2>
+              <h2>Pedidos ativos</h2>
               <span class="muted">Atualize o andamento com critério</span>
             </div>
             <div id="ordersList" class="stack"></div>
@@ -62,14 +62,30 @@
 
           <article class="card">
             <div class="card-head">
-              <h2>Reservas</h2>
+              <h2>Reservas ativas</h2>
               <span class="muted">Confirme apenas após validar</span>
             </div>
             <div id="reservationsList" class="stack"></div>
           </article>
         </section>
 
-        <section class="card" style="margin-top: 18px;">
+        <section class="card">
+          <details id="historyDetails" class="history-details">
+            <summary id="historySummary">Histórico (concluídos e cancelados)</summary>
+            <div class="history-grid">
+              <div>
+                <h3 style="margin: 0 0 8px;">Pedidos no histórico</h3>
+                <div id="ordersHistoryList" class="stack"></div>
+              </div>
+              <div>
+                <h3 style="margin: 0 0 8px;">Reservas no histórico</h3>
+                <div id="reservationsHistoryList" class="stack"></div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <section class="card">
           <div class="card-head">
             <div>
               <h2>Catálogo da loja</h2>
@@ -77,8 +93,8 @@
             </div>
           </div>
 
-          <form id="catalogForm" class="stack" style="margin-bottom: 16px;">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+          <form id="catalogForm" class="stack">
+            <div class="catalog-fields">
               <label>
                 Nome do item
                 <input type="text" id="productName" required placeholder="Ex.: Bolo de chocolate" />
@@ -102,7 +118,7 @@
             <button type="submit" class="btn primary">Adicionar ao catálogo</button>
           </form>
 
-          <div id="catalogManageList" class="stack">
+          <div id="catalogManageList" class="stack" style="margin-top: 16px;">
             <p class="muted">Carregando catálogo...</p>
           </div>
         </section>

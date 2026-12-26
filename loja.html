@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Loja — Criavia Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./loja.css" />
+</head>
+<body>
+  <header class="store-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./index.html">CRIAVIA HUB</a>
+      <span id="storeBadge" class="badge">Carregando...</span>
+    </div>
+  </header>
+
+  <main class="wrap store-main">
+    <section class="hero-card">
+      <p class="eyebrow">VITRINE PÚBLICA</p>
+      <h1 id="storeTitle">Carregando negócio</h1>
+      <p id="storeSubtitle" class="muted">Consulte o catálogo e envie sua solicitação.</p>
+    </section>
+
+    <div id="storeFeedback" class="feedback" role="status"></div>
+
+    <section class="grid">
+      <div class="card">
+        <div class="card-head">
+          <h2>Catálogo</h2>
+          <span class="muted">Selecione o que deseja</span>
+        </div>
+        <div id="catalogList" class="catalog-list">
+          <p class="muted">Carregando itens...</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Enviar solicitação</h2>
+          <span class="muted">Sujeita à confirmação</span>
+        </div>
+
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="mode-tab active" data-mode="order">Pedido</button>
+          <button type="button" class="mode-tab" data-mode="reservation">Reserva</button>
+        </div>
+
+        <form id="intakeForm" class="intake-form">
+          <label>
+            Seu nome
+            <input type="text" id="customerName" required placeholder="Ex.: Ana Clara" />
+          </label>
+          <label>
+            WhatsApp / telefone
+            <input type="tel" id="customerPhone" required placeholder="(11) 99999-9999" />
+          </label>
+          <label>
+            Data desejada
+            <input type="date" id="desiredDate" required />
+          </label>
+          <label>
+            Item escolhido / observações
+            <textarea id="notes" rows="3" placeholder="Ex.: Bolo de chocolate 2kg, sem lactose"></textarea>
+          </label>
+          <button type="submit" id="submitBtn" class="btn-primary">Enviar pedido</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./loja.js"></script>
+</body>
+</html>

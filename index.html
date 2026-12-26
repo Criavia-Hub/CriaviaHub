@@ -76,7 +76,7 @@
         </h1>
 
         <p class="hero-subtitle reveal-up">
-          Criamos identidades, conteúdo e experiências que aproximam marcas das pessoas.
+          Criamos identidades, conteúdo e experiências que aproximam marcas das pessoas — e conectamos sua operação no Criavia Hub.
         </p>
 
         <div class="hero-actions reveal-up">
@@ -91,20 +91,41 @@
         <div class="section-header">
           <span class="section-index">01 — O QUE FAZEMOS</span>
           <h2 class="section-title">Operamos em <span class="serif-italic">três universos.</span></h2>
+          <p class="section-subtitle">Serviços pensados para negócios autorais, locais e criativos que querem clareza estética e rotina organizada.</p>
         </div>
 
         <div class="universes-bento">
           <article class="universe-card reveal-up">
             <h3>01 — Brand</h3>
             <p>Marcas com personalidade, identidade e propósito visual.</p>
+            <ul class="service-list">
+              <li>Posicionamento, tom de voz e nomeação</li>
+              <li>Logotipo, sistema tipográfico e paleta editorial</li>
+              <li>Guia de marca para digital, embalagem e ponto de venda</li>
+            </ul>
+            <a href="#contato" class="service-cta">Solicitar diagnóstico de marca →</a>
           </article>
+
           <article class="universe-card reveal-up">
             <h3>02 — Content</h3>
             <p>Conteúdos que fazem as pessoas parar, olhar e se interessar.</p>
+            <ul class="service-list">
+              <li>Direção de arte para campanhas, lançamentos e coleções</li>
+              <li>Roteiros e peças para redes sociais com consistência</li>
+              <li>Catálogos e apresentações comerciais que convertem</li>
+            </ul>
+            <a href="#contato" class="service-cta">Planejar conteúdos →</a>
           </article>
+
           <article class="universe-card reveal-up">
             <h3>03 — Experience</h3>
             <p>Ideias que saem da tela e se tornam experiências reais.</p>
+            <ul class="service-list">
+              <li>Jornada de atendimento, unboxing e rituais de entrega</li>
+              <li>Ativações presenciais, pop-ups e espaços sensoriais</li>
+              <li>Vitrine pública e fluxo de pedidos/reservas no Criavia Hub</li>
+            </ul>
+            <a href="./login.html" class="service-cta">Explorar área do negócio →</a>
           </article>
         </div>
       </div>
@@ -120,12 +141,12 @@
         <div class="concepts-grid">
           <article class="concept-card">
             <h3>A casa que tem cheiro de café</h3>
-            <p>Experiência imersiva conceitual unindo aroma, som e narrativa visual.</p>
+            <p>Experiência imersiva conceitual unindo aroma, som e narrativa visual para transformar pausa em pertencimento.</p>
             <button type="button" class="concept-open-btn" data-concept="cafe">Explorar conceito ↗</button>
           </article>
           <article class="concept-card">
             <h3>Qual aroma conta sua história?</h3>
-            <p>Ativação interativa que associa fragrâncias a memórias e identidades.</p>
+            <p>Ativação interativa que associa fragrâncias a memórias, embalagens e identidades de marca.</p>
             <button type="button" class="concept-open-btn" data-concept="aroma">Explorar conceito ↗</button>
           </article>
         </div>
@@ -139,10 +160,10 @@
           <h2 class="section-title">Nosso <span class="serif-italic">processo</span></h2>
         </div>
         <div class="process-grid">
-          <article class="process-step"><h3>01 · Escutamos</h3><p>Entendemos o momento e o público.</p></article>
-          <article class="process-step"><h3>02 · Imaginamos</h3><p>Desenhamos conceitos e caminhos.</p></article>
-          <article class="process-step"><h3>03 · Criamos</h3><p>Construímos identidade e peças.</p></article>
-          <article class="process-step"><h3>04 · Vivemos</h3><p>Levamos a experiência para o mundo.</p></article>
+          <article class="process-step"><h3>01 · Escutamos</h3><p>Mapeamos o momento do negócio, o público e os gargalos reais.</p></article>
+          <article class="process-step"><h3>02 · Imaginamos</h3><p>Desenhamos conceitos, referências e caminhos criativos.</p></article>
+          <article class="process-step"><h3>03 · Criamos</h3><p>Construímos identidade, peças e estrutura de vitrine.</p></article>
+          <article class="process-step"><h3>04 · Vivemos</h3><p>Publicamos, acompanhamos o retorno e refinamos com você.</p></article>
         </div>
       </div>
     </section>
@@ -170,9 +191,9 @@
             <div class="form-field">
               <label for="foco">Foco</label>
               <select id="foco" name="foco">
-                <option value="01 — Brand">01 — Brand</option>
-                <option value="02 — Content">02 — Content</option>
-                <option value="03 — Experience">03 — Experience</option>
+                <option value="01 — Brand">01 — Brand (Identidade e posicionamento)</option>
+                <option value="02 — Content">02 — Content (Campanhas e peças)</option>
+                <option value="03 — Experience">03 — Experience (Jornada e Criavia Hub)</option>
               </select>
             </div>
             <div class="form-field">
@@ -212,31 +233,3 @@
   <script src="script.js"></script>
 </body>
 </html>
-```[cite: 1]
-
-## 2. `styles.css`
-```css
-:root {
-  --creme: #f6f1e7;
-  --areia: #efe8d8;
-  --offwhite: #fffdf9;
-  --cobalto: #183bf0;
-  --tomate: #ee3b24;
-  --sol: #ffb800;
-  --grafite: #141619;
-  --pedra: #464b54;
-  --borda: rgba(20, 22, 25, 0.14);
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--creme); color: var(--grafite); font-family: "Plus Jakarta Sans", system-ui, sans-serif; line-height: 1.55; }
-.container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
-.section-pad { padding: 68px 0; }
-.scroll-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--cobalto); z-index: 60; }
-.site-header { position: sticky; top: 0; z-index: 40; background: rgba(246, 241, 231, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--borda); }
-.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; }
-.brand-logo, .footer-logo { font-family: "Syne", sans-serif; font-weight: 800; color: var(--grafite); text-decoration: none; }
-.desktop-nav { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
-.desktop-nav a { color: var(--grafite); text-decoration: none; font-weight: 600; font-size: 14px; }
-.nav-pill { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--grafite); background: var(--offwhite); }
-.menu-toggle, .drawer-close, .modal-close { border: 1px solid var(--grafite); background: var(--offwhite); border-radius: 999px; padding: 8px 14

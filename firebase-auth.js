@@ -2,7 +2,16 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebas
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-const firebaseConfig = { apiKey: "", authDomain: "", projectId: "", storageBucket: "", messagingSenderId: "", appId: "" };
+const firebaseConfig = {
+  apiKey: "AIzaSyBQ5yInH8vTr8363DYfEDDu-h1x9xQ24No",
+  authDomain: "criaviahub.firebaseapp.com",
+  projectId: "criaviahub",
+  storageBucket: "criaviahub.firebasestorage.app",
+  messagingSenderId: "588334252181",
+  appId: "1:588334252181:web:b7e9b4a99a9a5c87935b9c",
+  measurementId: "G-70P1CT0T9R"
+};
+
 const ready = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 const banner = document.getElementById("configBanner");
 const feedback = document.getElementById("authFeedback");
@@ -31,7 +40,8 @@ document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
   if (!ready) return (feedback.textContent = "Firebase não configurado.");
   try {
     await signInWithEmailAndPassword(auth, loginEmail.value.trim(), loginPassword.value);
-    feedback.textContent = "Login realizado.";
+    feedback.textContent = "Login realizado. Redirecionando...";
+    window.location.href = "./painel.html";
   } catch (err) { feedback.textContent = `Erro: ${err.code || err.message}`; }
 });
 
@@ -46,7 +56,8 @@ document.getElementById("signupForm")?.addEventListener("submit", async (e) => {
     await setDoc(doc(db, "profiles", uid), { fullName: ownerName.value.trim(), email: signupEmail.value.trim(), createdAt: serverTimestamp() });
     await setDoc(doc(db, "businesses", businessId), { name: businessName.value.trim(), segment: businessSegment.value.trim(), slug: businessSlug.value.trim().toLowerCase(), ownerUid: uid, isActive: true, createdAt: serverTimestamp() });
     await setDoc(doc(db, "business_members", `${businessId}_${uid}`), { businessId, userId: uid, role: "owner", createdAt: serverTimestamp() });
-    feedback.textContent = "Conta e negócio criados.";
+    feedback.textContent = "Conta e negócio criados. Redirecionando...";
+    window.location.href = "./painel.html";
   } catch (err) { feedback.textContent = `Erro: ${err.code || err.message}`; }
 });
 

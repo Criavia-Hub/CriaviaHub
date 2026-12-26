@@ -49,6 +49,7 @@ const ready = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 const authGuardEl = document.getElementById("authGuard");
 const dashboardEl = document.getElementById("dashboardContent");
 const badgeEl = document.getElementById("businessBadge");
+const adminLinkEl = document.getElementById("adminPanelLink");
 const greetingEl = document.getElementById("greetingTitle");
 const storeLinkEl = document.getElementById("storeLinkText");
 const feedbackEl = document.getElementById("statusFeedback");
@@ -431,6 +432,7 @@ if (!ready) {
 
   onAuthStateChanged(auth, async (user) => {
     if (!user) {
+      adminLinkEl?.classList.add("hidden");
       authGuardEl?.classList.remove("hidden");
       dashboardEl?.classList.add("hidden");
       return;
@@ -441,6 +443,14 @@ if (!ready) {
 
     const name = user.displayName || user.email || "empreendedor(a)";
     if (greetingEl) greetingEl.textContent = `Olá, ${name}`;
+
+    try {
+      const profileSnap = await getDoc(doc(db, "profiles", user.uid));
+      const isAdminUser = profileSnap.exists() && profileSnap.data()?.role === "admin";
+      adminLinkEl?.classList.toggle("hidden", !isAdminUser);
+    } catch {
+      adminLinkEl?.classList.add("hidden");
+    }
 
     try {
       currentBusiness = await resolveUserBusiness(user.uid);

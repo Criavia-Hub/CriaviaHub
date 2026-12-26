@@ -6,9 +6,11 @@ import {
   doc,
   getDoc,
   getDocs,
+  addDoc,
   query,
   where,
   updateDoc,
+  deleteDoc,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
@@ -50,6 +52,8 @@ const storeLinkEl = document.getElementById("storeLinkText");
 const feedbackEl = document.getElementById("statusFeedback");
 const ordersListEl = document.getElementById("ordersList");
 const reservationsListEl = document.getElementById("reservationsList");
+const catalogManageListEl = document.getElementById("catalogManageList");
+const catalogFormEl = document.getElementById("catalogForm");
 
 let currentBusiness = null;
 let auth = null;
@@ -65,6 +69,33 @@ function escapeHtml(value = "") {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+function buildStoreUrl(slug) {
+  const safeSlug = String(slug || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  return new URL(`./loja.html?slug=${encodeURIComponent(safeSlug)}`, window.location.href).href;
+}
+
+function parsePriceToCents(raw) {
+  const cleaned = String(raw || "")
+    .replace(/[^\d,.-]/g, "")
+    .replace(",", ".");
+  const value = Number(cleaned);
+  return Number.isFinite(value) ? Math.max(0, Math.round(value * 100)) : 0;
+}
+
+function formatBrlFromCents(cents = 0) {
+  return (Number(cents || 0) / 100).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
 }
 
 async function resolveUserBusiness(uid) {
@@ -100,6 +131,7 @@ function renderOrders(items) {
             <span class="pill">${escapeHtml(order.status || "received")}</span>
           </div>
           <div class="muted">${escapeHtml(order.customerPhone || "")} · Data: ${escapeHtml(order.desiredDate || "-")}</div>
+          ${order.notes ? `<div class="muted">${escapeHtml(order.notes)}</div>` : ""}
           <div class="item-top">
             <label class="muted">Status do pedido</label>
             <select data-order-id="${escapeHtml(order.id)}">${options}</select>
@@ -146,6 +178,7 @@ function renderReservations(items) {
             <span class="pill">${escapeHtml(res.status || "requested")}</span>
           </div>
           <div class="muted">${escapeHtml(res.customerPhone || "")} · Data: ${escapeHtml(res.desiredDate || "-")}</div>
+          ${res.notes ? `<div class="muted">${escapeHtml(res.notes)}</div>` : ""}
           <div class="item-top">
             <label class="muted">Status da reserva</label>
             <select data-reservation-id="${escapeHtml(res.id)}">${options}</select>
@@ -172,6 +205,90 @@ function renderReservations(items) {
   });
 }
 
+function renderCatalog(items) {
+  if (!catalogManageListEl) return;
+  if (!items.length) {
+    catalogManageListEl.innerHTML = `<p class="muted">Nenhum item cadastrado ainda.</p>`;
+    return;
+  }
+
+  catalogManageListEl.innerHTML = items
+    .map((item) => {
+      const statusLabel = item.isActive ? "Ativo na vitrine" : "Pausado";
+      return `
+        <div class="item-row" data-product-id="${escapeHtml(item.id)}">
+          <div class="item-top">
+            <strong>${escapeHtml(item.name || "Item")}</strong>
+            <span class="pill">${escapeHtml(statusLabel)} · ${escapeHtml(formatBrlFromCents(item.priceCents))}</span>
+          </div>
+          <div class="muted">${escapeHtml(item.description || "")}</div>
+          <div class="item-top" style="gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn ghost" data-action="toggle" data-active="${item.isActive ? "1" : "0"}">
+              ${item.isActive ? "Pausar" : "Ativar"}
+            </button>
+            <button type="button" class="btn" data-action="archive">Arquivar (ocultar)</button>
+            <button type="button" class="btn danger" data-action="delete">Excluir definitivo</button>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  catalogManageListEl.querySelectorAll("[data-product-id]").forEach((row) => {
+    const productId = row.getAttribute("data-product-id");
+
+    row.querySelector('[data-action="toggle"]')?.addEventListener("click", async (e) => {
+      const currentlyActive = e.currentTarget.getAttribute("data-active") === "1";
+      try {
+        await updateDoc(doc(db, "products", productId), {
+          isActive: !currentlyActive,
+          deletedAt: null,
+          updatedAt: serverTimestamp(),
+        });
+        setFeedback(!currentlyActive ? "Item ativado na vitrine." : "Item pausado.");
+        await loadCatalog(currentBusiness.id);
+      } catch (err) {
+        setFeedback(`Erro ao atualizar item: ${err.code || err.message}`);
+      }
+    });
+
+    row.querySelector('[data-action="archive"]')?.addEventListener("click", async () => {
+      try {
+        await updateDoc(doc(db, "products", productId), {
+          isActive: false,
+          deletedAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        setFeedback("Item arquivado (saiu da vitrine, histórico preservado).");
+        await loadCatalog(currentBusiness.id);
+      } catch (err) {
+        setFeedback(`Erro ao arquivar item: ${err.code || err.message}`);
+      }
+    });
+
+    row.querySelector('[data-action="delete"]')?.addEventListener("click", async () => {
+      if (!window.confirm("Excluir este item permanentemente?")) return;
+      try {
+        await deleteDoc(doc(db, "products", productId));
+        setFeedback("Item excluído permanentemente.");
+        await loadCatalog(currentBusiness.id);
+      } catch (err) {
+        setFeedback(`Erro ao excluir item: ${err.code || err.message}`);
+      }
+    });
+  });
+}
+
+async function loadCatalog(businessId) {
+  const snap = await getDocs(
+    query(collection(db, "products"), where("businessId", "==", businessId))
+  );
+  const items = snap.docs
+    .map((d) => ({ id: d.id, ...d.data() }))
+    .filter((item) => !item.deletedAt);
+  renderCatalog(items);
+}
+
 async function loadDashboardData(businessId) {
   const [ordersSnap, reservationsSnap] = await Promise.all([
     getDocs(query(collection(db, "orders"), where("businessId", "==", businessId))),
@@ -194,14 +311,44 @@ async function loadDashboardData(businessId) {
 
   renderOrders(orders);
   renderReservations(reservations);
+  await loadCatalog(businessId);
 }
+
+catalogFormEl?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!currentBusiness?.id) return;
+
+  const name = document.getElementById("productName").value.trim();
+  const priceCents = parsePriceToCents(document.getElementById("productPrice").value);
+  const kind = document.getElementById("productKind").value;
+  const description = document.getElementById("productDescription").value.trim();
+
+  try {
+    await addDoc(collection(db, "products"), {
+      businessId: currentBusiness.id,
+      name,
+      description,
+      priceCents,
+      kind,
+      isActive: true,
+      deletedAt: null,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    catalogFormEl.reset();
+    setFeedback("Item adicionado ao catálogo.");
+    await loadCatalog(currentBusiness.id);
+  } catch (err) {
+    setFeedback(`Erro ao criar item: ${err.code || err.message}`);
+  }
+});
 
 document.getElementById("copyStoreLinkBtn")?.addEventListener("click", async () => {
   if (!currentBusiness?.slug) {
     setFeedback("Negócio ainda sem slug configurado.");
     return;
   }
-  const shareUrl = `${window.location.origin}/loja/${currentBusiness.slug}`;
+  const shareUrl = buildStoreUrl(currentBusiness.slug);
   try {
     await navigator.clipboard.writeText(shareUrl);
     setFeedback(`Link copiado: ${shareUrl}`);
@@ -247,7 +394,7 @@ if (!ready) {
 
       if (badgeEl) badgeEl.textContent = currentBusiness.name || currentBusiness.slug;
       if (storeLinkEl) {
-        storeLinkEl.textContent = `Link público do negócio: ${window.location.origin}/loja/${currentBusiness.slug}`;
+        storeLinkEl.textContent = `Link público do negócio: ${buildStoreUrl(currentBusiness.slug)}`;
       }
 
       await loadDashboardData(currentBusiness.id);

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Painel — Criavia Gestão</title>
+    <link rel="stylesheet" href="./painel.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand-group">
+        <strong>CRIAVIA HUB</strong>
+        <span id="businessBadge" class="pill">Carregando negócio...</span>
+      </div>
+      <nav class="nav">
+        <a class="btn ghost" href="./index.html">Site</a>
+        <button type="button" id="copyStoreLinkBtn" class="btn">Copiar link da loja</button>
+        <button type="button" id="logoutBtn" class="btn danger">Sair</button>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section id="authGuard" class="card guard">
+        <h1>Sessão não encontrada</h1>
+        <p class="muted">Entre com sua conta de empreendedor(a) para acessar os pedidos e reservas do seu negócio.</p>
+        <a class="btn primary" href="./login.html">Ir para o login</a>
+      </section>
+
+      <div id="dashboardContent" class="hidden">
+        <section class="hero-row">
+          <div>
+            <p class="eyebrow">ÁREA PRIVADA · ISOLADA POR NEGÓCIO</p>
+            <h1 id="greetingTitle">Olá, empreendedor(a)</h1>
+            <p id="storeLinkText" class="muted"></p>
+          </div>
+          <p id="statusFeedback" class="feedback" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="stats-grid" aria-label="Indicadores do negócio">
+          <article class="card stat">
+            <span class="label">Total de pedidos</span>
+            <strong id="statOrdersTotal">0</strong>
+          </article>
+          <article class="card stat">
+            <span class="label">Pedidos pendentes</span>
+            <strong id="statOrdersPending">0</strong>
+          </article>
+          <article class="card stat">
+            <span class="label">Reservas solicitadas / pendentes</span>
+            <strong id="statReservationsPending">0</strong>
+          </article>
+        </section>
+
+        <section class="panel-grid">
+          <article class="card">
+            <div class="card-head">
+              <h2>Pedidos</h2>
+              <span class="muted">Atualize o andamento com critério</span>
+            </div>
+            <div id="ordersList" class="stack"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2>Reservas</h2>
+              <span class="muted">Confirme apenas após validar</span>
+            </div>
+            <div id="reservationsList" class="stack"></div>
+          </article>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="./painel.js"></script>
+  </body>
+</html>

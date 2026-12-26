@@ -68,6 +68,44 @@
             <div id="reservationsList" class="stack"></div>
           </article>
         </section>
+
+        <section class="card" style="margin-top: 18px;">
+          <div class="card-head">
+            <div>
+              <h2>Catálogo da loja</h2>
+              <p class="muted">Crie, pause ou remova itens que aparecem na vitrine pública.</p>
+            </div>
+          </div>
+
+          <form id="catalogForm" class="stack" style="margin-bottom: 16px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+              <label>
+                Nome do item
+                <input type="text" id="productName" required placeholder="Ex.: Bolo de chocolate" />
+              </label>
+              <label>
+                Preço (R$)
+                <input type="text" id="productPrice" required placeholder="Ex.: 120,00" />
+              </label>
+              <label>
+                Tipo
+                <select id="productKind">
+                  <option value="product">Produto</option>
+                  <option value="service">Serviço</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              Descrição curta
+              <input type="text" id="productDescription" placeholder="Ex.: Serve até 15 fatias, encomenda com 48h" />
+            </label>
+            <button type="submit" class="btn primary">Adicionar ao catálogo</button>
+          </form>
+
+          <div id="catalogManageList" class="stack">
+            <p class="muted">Carregando catálogo...</p>
+          </div>
+        </section>
       </div>
     </main>
 

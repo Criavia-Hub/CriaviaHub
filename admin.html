@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Geral — Criavia Hub</title>
+    <link rel="stylesheet" href="./admin.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand-group">
+        <strong>CRIAVIA HUB</strong>
+        <span class="pill">ADMIN GERAL</span>
+      </div>
+      <nav class="nav">
+        <a class="btn ghost" href="./index.html">Site</a>
+        <a class="btn ghost" href="./painel.html">Painel negócio</a>
+        <button type="button" id="refreshBtn" class="btn">Atualizar</button>
+        <button type="button" id="logoutBtn" class="btn danger">Sair</button>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section id="adminGuard" class="card guard">
+        <h1>Acesso restrito</h1>
+        <p id="guardText" class="muted">Verificando permissão de administração...</p>
+        <a class="btn primary" href="./login.html">Ir para o login</a>
+      </section>
+
+      <div id="adminContent" class="hidden">
+        <section class="hero-row">
+          <div>
+            <p class="eyebrow">CONTROLE DA AGÊNCIA · VISÃO GLOBAL</p>
+            <h1>Central Administrativa Criavia</h1>
+            <p id="adminIdentity" class="muted"></p>
+          </div>
+          <p id="adminFeedback" class="feedback" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="stats-grid" aria-label="Indicadores gerais">
+          <article class="card stat">
+            <span class="label">Perfis cadastrados</span>
+            <strong id="statProfiles">0</strong>
+          </article>
+          <article class="card stat">
+            <span class="label">Negócios ativos</span>
+            <strong id="statBusinessesActive">0</strong>
+          </article>
+          <article class="card stat">
+            <span class="label">Negócios inativos</span>
+            <strong id="statBusinessesInactive">0</strong>
+          </article>
+          <article class="card stat">
+            <span class="label">Pedidos / Reservas</span>
+            <strong id="statOperations">0</strong>
+          </article>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Negócios</h2>
+              <p class="muted">Ative, inative ou abra a vitrine pública de cada negócio.</p>
+            </div>
+            <input type="search" id="businessSearch" placeholder="Buscar por nome ou slug..." />
+          </div>
+          <div id="businessesList" class="stack"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Perfis de usuários</h2>
+              <p class="muted">Gerencie contas e status de atividade na plataforma.</p>
+            </div>
+            <input type="search" id="profileSearch" placeholder="Buscar por nome ou e-mail..." />
+          </div>
+          <div id="profilesList" class="stack"></div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="./admin.js"></script>
+  </body>
+</html>

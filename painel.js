@@ -14,12 +14,13 @@ import {
 
 // Mesma configuração pública usada em firebase-auth.js (nunca usar chave admin)
 const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: "",
+  apiKey: "AIzaSyBQ5yInH8vTr8363DYfEDDu-h1x9xQ24No",
+  authDomain: "criaviahub.firebaseapp.com",
+  projectId: "criaviahub",
+  storageBucket: "criaviahub.firebasestorage.app",
+  messagingSenderId: "588334252181",
+  appId: "1:588334252181:web:b7e9b4a99a9a5c87935b9c",
+  measurementId: "G-70P1CT0T9R",
 };
 
 const ORDER_STATUSES = [

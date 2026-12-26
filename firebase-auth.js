@@ -17,6 +17,16 @@ const banner = document.getElementById("configBanner");
 const feedback = document.getElementById("authFeedback");
 let auth = null, db = null;
 
+function normalizeSlug(rawValue = "") {
+  return String(rawValue)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 if (ready) {
   const app = initializeApp(firebaseConfig);
   auth = getAuth(app);
@@ -52,9 +62,11 @@ document.getElementById("signupForm")?.addEventListener("submit", async (e) => {
     const cred = await createUserWithEmailAndPassword(auth, signupEmail.value.trim(), signupPassword.value);
     const uid = cred.user.uid;
     const businessId = crypto.randomUUID();
+    const businessNameValue = businessName.value.trim();
+    const cleanSlug = normalizeSlug(businessSlug.value || businessNameValue);
     await updateProfile(cred.user, { displayName: ownerName.value.trim() });
     await setDoc(doc(db, "profiles", uid), { fullName: ownerName.value.trim(), email: signupEmail.value.trim(), createdAt: serverTimestamp() });
-    await setDoc(doc(db, "businesses", businessId), { name: businessName.value.trim(), segment: businessSegment.value.trim(), slug: businessSlug.value.trim().toLowerCase(), ownerUid: uid, isActive: true, createdAt: serverTimestamp() });
+    await setDoc(doc(db, "businesses", businessId), { name: businessNameValue, segment: businessSegment.value.trim(), slug: cleanSlug, ownerUid: uid, isActive: true, createdAt: serverTimestamp() });
     await setDoc(doc(db, "business_members", `${businessId}_${uid}`), { businessId, userId: uid, role: "owner", createdAt: serverTimestamp() });
     feedback.textContent = "Conta e negócio criados. Redirecionando...";
     window.location.href = "./painel.html";

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Entrar — Criavia Gestão</title>
+    <link rel="stylesheet" href="./login.css" />
+  </head>
+  <body>
+    <main class="auth-shell">
+      <section class="auth-card" aria-label="Autenticação Criavia Gestão">
+        <div class="auth-brand">
+          <span class="pill">CRIAVIA® GESTÃO</span>
+          <h1>Acesse o seu espaço</h1>
+          <p id="configBanner" class="banner">
+            Verificando configuração do Firebase...
+          </p>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab active" data-tab="login">Entrar</button>
+          <button type="button" class="tab" data-tab="signup">Criar conta</button>
+          <button type="button" class="tab" data-tab="reset">Recuperar senha</button>
+        </div>
+
+        <!-- Login -->
+        <form id="loginForm" class="panel active">
+          <label>
+            E-mail
+            <input id="loginEmail" type="email" required autocomplete="email" placeholder="mari@exemplo.com" />
+          </label>
+          <label>
+            Senha
+            <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="••••••••" />
+          </label>
+          <button type="submit" class="btn primary">Entrar no painel</button>
+        </form>
+
+        <!-- Cadastro + Configuração inicial do negócio -->
+        <form id="signupForm" class="panel">
+          <label>
+            Nome do responsável *
+            <input id="ownerName" type="text" required placeholder="Mariana Silva" />
+          </label>
+          <label>
+            E-mail *
+            <input id="signupEmail" type="email" required autocomplete="email" placeholder="mari@exemplo.com" />
+          </label>
+          <label>
+            Senha (mín. 6 caracteres) *
+            <input id="signupPassword" type="password" minlength="6" required autocomplete="new-password" />
+          </label>
+          <label>
+            Nome do negócio *
+            <input id="businessName" type="text" required placeholder="Doceria da Mari" />
+          </label>
+          <label>
+            Segmento *
+            <input id="businessSegment" type="text" required placeholder="Confeitaria / Encomendas" />
+          </label>
+          <label>
+            Identificador público (slug) *
+            <input
+              id="businessSlug"
+              type="text"
+              required
+              pattern="[a-z0-9-]+"
+              placeholder="doceriadamari"
+            />
+          </label>
+          <button type="submit" class="btn primary">Criar conta e negócio</button>
+        </form>
+
+        <!-- Recuperação de senha -->
+        <form id="resetForm" class="panel">
+          <p class="muted">
+            Enviaremos um link de redefinição pelo Firebase Auth (nunca armazenamos senhas).
+          </p>
+          <label>
+            E-mail cadastrado *
+            <input id="resetEmail" type="email" required autocomplete="email" placeholder="mari@exemplo.com" />
+          </label>
+          <button type="submit" class="btn primary">Enviar link de recuperação</button>
+        </form>
+
+        <p id="authFeedback" class="feedback" role="status" aria-live="polite"></p>
+
+        <footer class="auth-footer">
+          <a href="./index.html">← Voltar para a apresentação</a>
+        </footer>
+      </section>
+    </main>
+
+    <script type="module" src="./firebase-auth.js"></script>
+  </body>
+</html>
